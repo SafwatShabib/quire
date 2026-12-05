@@ -1,0 +1,52 @@
+name: Build desktop packages
+
+# Builds the Windows and macOS packages on GitHub's own runners and attaches
+# them to an existing release. Run it by hand ("Run workflow") with the tag
+# of a release, or push a tag like v1.0.1 after creating its release.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to attach packages to (the release must exist)
+        required: true
+        default: v1.0.0
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            builder: --win
+          - os: macos-latest
+            builder: --mac --x64 --arm64
+    runs-on: ${{ matrix.os }}
+    env:
+      TAG: ${{ github.event.inputs.tag || github.event.release.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.event.release.tag_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx electron-vite build
+      - run: npx electron-builder ${{ matrix.builder }} --publish never
+      - name: Attach packages to the release
+        shell: bash
+        run: |
+          shopt -s nullglob
+          files=(dist/*.exe dist/*.dmg)
+          echo "Uploading: ${files[*]}"
+          gh release upload "$TAG" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"
