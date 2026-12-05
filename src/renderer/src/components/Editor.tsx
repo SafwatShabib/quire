@@ -32,7 +32,21 @@ interface Props {
   onOpenDesign: () => void
 }
 
-const INLINE_SIZES = ['14px', '16px', '18px', '20px', '24px', '28px', '32px']
+const INLINE_SIZES = [
+  '10px',
+  '12px',
+  '14px',
+  '16px',
+  '18px',
+  '20px',
+  '22px',
+  '24px',
+  '28px',
+  '32px',
+  '36px',
+  '48px',
+  '64px'
+]
 
 export default function Editor({
   chapterId,
@@ -344,8 +358,16 @@ export default function Editor({
               value={ui.fontSize}
               onChange={(e) => {
                 const v = e.target.value
-                if (!v) editor.chain().focus().unsetFontSize().run()
-                else editor.chain().focus().setFontSize(v).run()
+                if (!v) {
+                  editor.chain().focus().unsetFontSize().run()
+                } else if (v === '__custom__') {
+                  const custom = window.prompt('Enter font size (e.g. 22px or 18pt):', '22px')
+                  if (custom && /^\d+(?:\.\d+)?(px|pt)$/i.test(custom.trim())) {
+                    editor.chain().focus().setFontSize(custom.trim()).run()
+                  }
+                } else {
+                  editor.chain().focus().setFontSize(v).run()
+                }
               }}
             >
               <option value="">Size</option>
@@ -354,7 +376,28 @@ export default function Editor({
                   {sz}
                 </option>
               ))}
+              {ui.fontSize && !INLINE_SIZES.includes(ui.fontSize) && (
+                <option value={ui.fontSize}>{ui.fontSize}</option>
+              )}
+              <option value="__custom__">Custom…</option>
             </select>
+
+            {tool('A−', 'Decrease font size', false, () => {
+              const cur = parseFloat(ui.fontSize) || typography?.fontSize || 19
+              editor
+                .chain()
+                .focus()
+                .setFontSize(`${Math.max(10, Math.round(cur - 2))}px`)
+                .run()
+            })}
+            {tool('A+', 'Increase font size', false, () => {
+              const cur = parseFloat(ui.fontSize) || typography?.fontSize || 19
+              editor
+                .chain()
+                .focus()
+                .setFontSize(`${Math.min(72, Math.round(cur + 2))}px`)
+                .run()
+            })}
 
             <label className="dock-color" title="Text color">
               <span style={{ borderBottomColor: ui.color || 'currentColor' }}>A</span>

@@ -376,6 +376,16 @@ export function buildMarkdown(book: ExportBook): Uint8Array {
 
 // ───────── DOCX (standard manuscript format) ─────────
 
+function docxFontSize(fontSize: string | undefined): number | undefined {
+  if (!fontSize) return undefined
+  const m = fontSize.trim().match(/^(\d+(?:\.\d+)?)(px|pt)?$/i)
+  if (!m) return undefined
+  const num = Number(m[1])
+  if (!Number.isFinite(num) || num <= 0) return undefined
+  const pt = m[2]?.toLowerCase() === 'pt' ? num : num * 0.75
+  return Math.max(12, Math.min(144, Math.round(pt * 2)))
+}
+
 function docxInline(nodes: DocNode[] = [], forceBold = false): TextRun[] {
   const runs: TextRun[] = []
   for (const n of nodes) {
@@ -393,6 +403,7 @@ function docxInline(nodes: DocNode[] = [], forceBold = false): TextRun[] {
           strike: marks.has('strike') || undefined,
           underline: marks.has('underline') ? {} : undefined,
           color: color && /^[0-9a-fA-F]{6}$/.test(color) ? color : undefined,
+          size: docxFontSize(textStyle?.fontSize),
           font: marks.has('code') ? 'Courier New' : textStyle?.fontFamily || undefined
         })
       )

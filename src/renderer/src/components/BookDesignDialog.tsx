@@ -367,8 +367,8 @@ export default function BookDesignDialog({
                 </span>
                 <input
                   type="range"
-                  min="14"
-                  max="26"
+                  min="12"
+                  max="32"
                   step="1"
                   value={fontSize}
                   onChange={(e) =>
