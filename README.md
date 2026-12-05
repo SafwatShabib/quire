@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="resources/icon.png" alt="Quire logo" width="96">
+</p>
+
 <h1 align="center">Quire</h1>
 
 <p align="center"><em>A quiet place to write a book.</em></p>
@@ -30,13 +34,23 @@ is a folder of plain files on your own disk.
 
 ## Features
 
-**Write**
+**Write & format**
 
-- A distraction-free editor set in Literata, with bold, italic, headings, block quotes and scene
-  breaks, plus a Focus mode that hides the chapter list.
-- Autosave while you type. Quire saves to disk as you go and again when you switch chapters or
-  close the window.
-- Light and dark themes that follow your system.
+- A distraction-free editor with bold, italic, underline, strikethrough, inline code, headings (`H1`–`H3`), bullet and numbered lists, block quotes, code blocks, scene breaks, links, text color, highlight, and alignment, plus a Focus mode (`Ctrl+\`) that hides the chapter list.
+- **Illustrations & images:** Insert, drag-and-drop, or paste images directly into chapters, resize (`S` / `M` / `L`), align, and add captions.
+- **Markdown mode (`MD`):** Toggle between the rich editor and raw Markdown source, or import `.md` files directly into any chapter.
+- **Fonts & typography:** Choose from 7 bundled book and manuscript fonts (`Literata`, `EB Garamond`, `Merriweather`, `Instrument Sans`, `Courier Prime`, `Georgia`, `Times New Roman`) globally or inline, and customize font size, line spacing, paragraph style (indented or spaced blocks), and page width.
+- Autosave while you type. Quire saves to disk as you go and again when you switch chapters or close the window.
+- Light and dark themes that follow your system, with a responsive slide-over drawer for narrow windows and mobile screens.
+
+**Design & protect**
+
+- **Book covers:** Upload a custom cover image or design a typographic cover (`Classic`, `Modern`, `Minimal`) with a subtitle and custom color palette.
+- **Watermarks:** Add customizable watermarks (`DRAFT`, `CONFIDENTIAL`, `ADVANCE READER COPY`, or custom text) with opacity, angle, size, and color controls, previewed live on the page and included in PDF and Word exports.
+
+<p align="center">
+  <img src="docs/images/book-design-dark.png" alt="Book design and style dialog: book cover, watermark, and typography settings" width="900">
+</p>
 
 **Organise**
 
@@ -60,10 +74,9 @@ is a folder of plain files on your own disk.
 
 **Hand it in**
 
-- **Word (.docx):** standard manuscript format with a title page, 12 pt Times, double spacing and
-  a running header (`Surname / TITLE / page`).
-- **PDF:** a 6 × 9 inch book layout in Literata with page numbers.
-- **EPUB 3:** for e-readers, with a table of contents. Exports pass EPUBCheck 5.2.1 with no errors or warnings.
+- **Word (.docx):** standard manuscript format with optional cover page, title page, custom or Times font, double spacing, illustrations, and a running header (`Surname / TITLE / page`, with watermark label if enabled).
+- **PDF:** a 6 × 9 inch book layout with optional cover page, bundled book fonts, illustrations, page numbers, and full-page watermarks.
+- **EPUB 3:** for e-readers, with cover image support, embedded illustrations, and a table of contents.
 - **Markdown:** the whole book as one plain-text file.
 
 <p align="center">
@@ -108,11 +121,11 @@ Quire is not on a package store yet. Build it from source (below), or download a
 On Linux, make the AppImage executable and run it:
 
 ```bash
-chmod +x quire-1.1.0.AppImage
-./quire-1.1.0.AppImage
+chmod +x quire-1.2.0.AppImage
+./quire-1.2.0.AppImage
 ```
 
-On Windows, run `quire-1.1.0-setup.exe`. On macOS, open the `.dmg` that matches your Mac
+On Windows, run `quire-1.2.0-setup.exe`. On macOS, open the `.dmg` that matches your Mac
 (`arm64` for Apple Silicon, `x64` for Intel) and drag Quire to Applications.
 
 The Windows and macOS builds are **not code-signed**, so the first launch needs one extra step:
@@ -124,7 +137,7 @@ The Windows and macOS builds are **not code-signed**, so the first launch needs 
 On Debian, Ubuntu and derivatives, install the `.deb` instead:
 
 ```bash
-sudo apt install ./quire_1.1.0_amd64.deb
+sudo apt install ./quire_1.2.0_amd64.deb
 ```
 
 ## Build from source
@@ -168,7 +181,7 @@ Packages are written to `dist/`. The Windows and macOS packages are built by [a 
 - **React + TypeScript** UI, built with **electron-vite**.
 - **TipTap** (ProseMirror) for the editor.
 - **docx** and **JSZip** for Word and EPUB. PDF is rendered by Chromium's `printToPDF`.
-- Fonts (Literata and Instrument Sans) are bundled, so Quire works fully offline.
+- Fonts (`Literata`, `EB Garamond`, `Merriweather`, `Instrument Sans`, `Courier Prime`) are bundled, so Quire works fully offline.
 
 ```
 src/
@@ -193,4 +206,4 @@ Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 ## License
 
 [MIT](LICENSE) © 2026 Safwat Shabib. Free to use, change and share, including commercially.
-Literata and Instrument Sans are licensed under the SIL Open Font License.
+Literata, EB Garamond, Merriweather, Instrument Sans and Courier Prime are licensed under the SIL Open Font License.
