@@ -108,11 +108,11 @@ Quire is not on a package store yet. Build it from source (below), or download a
 On Linux, make the AppImage executable and run it:
 
 ```bash
-chmod +x quire-1.0.0.AppImage
-./quire-1.0.0.AppImage
+chmod +x quire-1.1.0.AppImage
+./quire-1.1.0.AppImage
 ```
 
-On Windows, run `quire-1.0.0-setup.exe`. On macOS, open the `.dmg` that matches your Mac
+On Windows, run `quire-1.1.0-setup.exe`. On macOS, open the `.dmg` that matches your Mac
 (`arm64` for Apple Silicon, `x64` for Intel) and drag Quire to Applications.
 
 The Windows and macOS builds are **not code-signed**, so the first launch needs one extra step:
@@ -124,7 +124,7 @@ The Windows and macOS builds are **not code-signed**, so the first launch needs 
 On Debian, Ubuntu and derivatives, install the `.deb` instead:
 
 ```bash
-sudo apt install ./quire_1.0.0_amd64.deb
+sudo apt install ./quire_1.1.0_amd64.deb
 ```
 
 ## Build from source
