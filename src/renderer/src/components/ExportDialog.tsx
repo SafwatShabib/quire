@@ -53,6 +53,9 @@ export default function ExportDialog({
 
   useEffect(() => {
     firstRadio.current?.focus()
+  }, [])
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       if (e.key === 'Escape' && !busy) onClose()
     }
