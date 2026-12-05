@@ -1,6 +1,13 @@
 import '@fontsource-variable/literata/opsz.css'
 import '@fontsource-variable/literata/opsz-italic.css'
+import '@fontsource-variable/eb-garamond/wght.css'
+import '@fontsource-variable/eb-garamond/wght-italic.css'
+import '@fontsource-variable/merriweather/opsz.css'
+import '@fontsource-variable/merriweather/opsz-italic.css'
 import '@fontsource-variable/instrument-sans/wght.css'
+import '@fontsource/courier-prime/400.css'
+import '@fontsource/courier-prime/400-italic.css'
+import '@fontsource/courier-prime/700.css'
 import './styles.css'
 
 import { StrictMode } from 'react'

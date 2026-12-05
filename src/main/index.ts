@@ -63,8 +63,8 @@ function createWindow(): void {
   const mainWindow = new BrowserWindow({
     width: 1240,
     height: 820,
-    minWidth: 820,
-    minHeight: 560,
+    minWidth: 460,
+    minHeight: 480,
     title: 'Quire',
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#0f151b' : '#dce1de',
     show: false,

@@ -15,10 +15,58 @@ export interface Goals {
   daily?: number
 }
 
+export interface CoverSettings {
+  /** Base64 data URL of a custom cover image, if uploaded. */
+  image?: string
+  /** Optional subtitle shown on the cover & title page. */
+  subtitle?: string
+  /** Typographic cover style when no image is used (or as fallback). */
+  style?: 'classic' | 'modern' | 'minimal'
+  /** Background color for typographic covers. */
+  bgColor?: string
+  /** Text color for typographic covers. */
+  textColor?: string
+}
+
+export interface WatermarkSettings {
+  enabled: boolean
+  text: string
+  /** Opacity from 0.04 to 0.4. */
+  opacity?: number
+  /** Rotation angle in degrees, e.g. -45. */
+  angle?: number
+  size?: 'small' | 'medium' | 'large'
+  color?: string
+}
+
+export type BookFontKey =
+  | 'literata'
+  | 'eb-garamond'
+  | 'merriweather'
+  | 'instrument-sans'
+  | 'courier-prime'
+  | 'georgia'
+  | 'times'
+
+export interface TypographySettings {
+  font?: BookFontKey
+  /** Base font size in px for the editor (14–26, default 19). */
+  fontSize?: number
+  /** Line height multiplier (1.3–2.2, default 1.8). */
+  lineHeight?: number
+  /** Paragraph style: classic first-line indent or modern block spacing. */
+  paragraphStyle?: 'indent' | 'block'
+  /** Sheet width: narrow, standard, wide. */
+  pageWidth?: 'narrow' | 'standard' | 'wide'
+}
+
 export interface BookMeta {
   title: string
   author?: string
   goals?: Goals
+  cover?: CoverSettings
+  watermark?: WatermarkSettings
+  typography?: TypographySettings
   /** Net words written per local day, keyed "YYYY-MM-DD". */
   writing?: Record<string, number>
   chapters: ChapterMeta[]

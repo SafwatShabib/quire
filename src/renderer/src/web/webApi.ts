@@ -22,6 +22,13 @@ import type {
 import type { Api } from '../../../preload/index'
 import literataNormal from '../../../../node_modules/@fontsource-variable/literata/files/literata-latin-opsz-normal.woff2?url'
 import literataItalic from '../../../../node_modules/@fontsource-variable/literata/files/literata-latin-opsz-italic.woff2?url'
+import ebGaramondNormal from '../../../../node_modules/@fontsource-variable/eb-garamond/files/eb-garamond-latin-wght-normal.woff2?url'
+import ebGaramondItalic from '../../../../node_modules/@fontsource-variable/eb-garamond/files/eb-garamond-latin-wght-italic.woff2?url'
+import merriweatherNormal from '../../../../node_modules/@fontsource-variable/merriweather/files/merriweather-latin-opsz-normal.woff2?url'
+import merriweatherItalic from '../../../../node_modules/@fontsource-variable/merriweather/files/merriweather-latin-opsz-italic.woff2?url'
+import instrumentSansNormal from '../../../../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url'
+import courierPrimeNormal from '../../../../node_modules/@fontsource/courier-prime/files/courier-prime-latin-400-normal.woff2?url'
+import courierPrimeItalic from '../../../../node_modules/@fontsource/courier-prime/files/courier-prime-latin-400-italic.woff2?url'
 
 interface BookRecord {
   id: string
@@ -152,6 +159,13 @@ function sanitizeMeta(raw: unknown): BookMeta {
     title: typeof r.title === 'string' && r.title.trim() ? r.title : 'Untitled book',
     ...(typeof r.author === 'string' && r.author ? { author: r.author } : {}),
     goals: { total: asNumber(goals.total), daily: asNumber(goals.daily) },
+    ...(r.cover && typeof r.cover === 'object' ? { cover: r.cover as BookMeta['cover'] } : {}),
+    ...(r.watermark && typeof r.watermark === 'object'
+      ? { watermark: r.watermark as BookMeta['watermark'] }
+      : {}),
+    ...(r.typography && typeof r.typography === 'object'
+      ? { typography: r.typography as BookMeta['typography'] }
+      : {}),
     writing,
     chapters
   }
@@ -367,7 +381,14 @@ export function createWebApi(): Api & { library: Library } {
           pdfHtml(book, {
             fontNormal: new URL(literataNormal, location.href).href,
             fontItalic: new URL(literataItalic, location.href).href,
-            csp: `default-src 'none'; style-src 'unsafe-inline'; font-src ${location.origin}`
+            ebGaramondNormal: new URL(ebGaramondNormal, location.href).href,
+            ebGaramondItalic: new URL(ebGaramondItalic, location.href).href,
+            merriweatherNormal: new URL(merriweatherNormal, location.href).href,
+            merriweatherItalic: new URL(merriweatherItalic, location.href).href,
+            instrumentSansNormal: new URL(instrumentSansNormal, location.href).href,
+            courierPrimeNormal: new URL(courierPrimeNormal, location.href).href,
+            courierPrimeItalic: new URL(courierPrimeItalic, location.href).href,
+            csp: `default-src 'none'; style-src 'unsafe-inline'; font-src ${location.origin}; img-src data:`
           })
         )
         return { path: `${name}.pdf`, note: 'Choose "Save as PDF" in the print window.' }

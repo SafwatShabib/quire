@@ -21,6 +21,7 @@ interface Props {
   /** Net words written today. */
   todayWords: number
   onGoals: (goals: Goals) => void
+  onDesign: () => void
   onExport: () => void
   /** Leave this book and return to the welcome screen. */
   onClose: () => void
@@ -41,6 +42,7 @@ export default function Binder({
   goals,
   todayWords,
   onGoals,
+  onDesign,
   onExport,
   onClose,
   onSelect,
@@ -175,9 +177,14 @@ export default function Binder({
         </>
       )}
 
-      <button className="export-btn" onClick={onExport}>
-        Export book…
-      </button>
+      <div className="binder-footer">
+        <button className="export-btn" onClick={onDesign}>
+          Book design &amp; cover…
+        </button>
+        <button className="export-btn" onClick={onExport}>
+          Export book…
+        </button>
+      </div>
     </aside>
   )
 }

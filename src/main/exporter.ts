@@ -16,6 +16,13 @@ import {
 } from '../shared/exportBuilders'
 import literataNormal from '../../node_modules/@fontsource-variable/literata/files/literata-latin-opsz-normal.woff2?asset'
 import literataItalic from '../../node_modules/@fontsource-variable/literata/files/literata-latin-opsz-italic.woff2?asset'
+import ebGaramondNormal from '../../node_modules/@fontsource-variable/eb-garamond/files/eb-garamond-latin-wght-normal.woff2?asset'
+import ebGaramondItalic from '../../node_modules/@fontsource-variable/eb-garamond/files/eb-garamond-latin-wght-italic.woff2?asset'
+import merriweatherNormal from '../../node_modules/@fontsource-variable/merriweather/files/merriweather-latin-opsz-normal.woff2?asset'
+import merriweatherItalic from '../../node_modules/@fontsource-variable/merriweather/files/merriweather-latin-opsz-italic.woff2?asset'
+import instrumentSansNormal from '../../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?asset'
+import courierPrimeNormal from '../../node_modules/@fontsource/courier-prime/files/courier-prime-latin-400-normal.woff2?asset'
+import courierPrimeItalic from '../../node_modules/@fontsource/courier-prime/files/courier-prime-latin-400-italic.woff2?asset'
 
 export type { ExportFormat }
 
@@ -44,7 +51,14 @@ async function buildPdf(book: ExportBook): Promise<Uint8Array> {
     const html = pdfHtml(book, {
       fontNormal: pathToFileURL(literataNormal).href,
       fontItalic: pathToFileURL(literataItalic).href,
-      csp: "default-src 'none'; style-src 'unsafe-inline'; font-src file:"
+      ebGaramondNormal: pathToFileURL(ebGaramondNormal).href,
+      ebGaramondItalic: pathToFileURL(ebGaramondItalic).href,
+      merriweatherNormal: pathToFileURL(merriweatherNormal).href,
+      merriweatherItalic: pathToFileURL(merriweatherItalic).href,
+      instrumentSansNormal: pathToFileURL(instrumentSansNormal).href,
+      courierPrimeNormal: pathToFileURL(courierPrimeNormal).href,
+      courierPrimeItalic: pathToFileURL(courierPrimeItalic).href,
+      csp: "default-src 'none'; style-src 'unsafe-inline'; font-src file:; img-src data:"
     })
     await fs.writeFile(file, html, 'utf8')
     await win.loadFile(file)

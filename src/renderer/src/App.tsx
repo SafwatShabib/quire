@@ -2,10 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Binder, { type Mode } from './components/Binder'
 import BibleEntryView, { type Mention } from './components/BibleEntry'
 import BibleList from './components/BibleList'
+import BookDesignDialog from './components/BookDesignDialog'
 import Editor from './components/Editor'
 import ExportDialog from './components/ExportDialog'
 import Welcome from './components/Welcome'
 import type { Goals } from './components/GoalsPanel'
+import type { CoverSettings, TypographySettings, WatermarkSettings } from '../../shared/types'
 import { KINDS, useBible, type BibleEntry, type EntryKind } from './useBible'
 
 type Book = NonNullable<Awaited<ReturnType<typeof window.api.openBook>>>['book']
@@ -54,6 +56,8 @@ function App(): React.JSX.Element {
   const [mode, setMode] = useState<Mode>('manuscript')
   const [activeEntryId, setActiveEntryId] = useState<string | null>(null)
   const [exporting, setExporting] = useState(false)
+  const [designing, setDesigning] = useState(false)
+  const [drawerOpen, setDrawerOpen] = useState(false)
   // Changes when another book is opened, so the binder's local state starts fresh.
   const [bookKey, setBookKey] = useState(0)
   const bible = useBible(setError)
@@ -267,6 +271,14 @@ function App(): React.JSX.Element {
 
   const setAuthor = (author: string): void => updateBook((b) => ({ ...b, author }))
 
+  const setCover = (cover: CoverSettings): void => updateBook((b) => ({ ...b, cover }))
+
+  const setWatermark = (watermark: WatermarkSettings): void =>
+    updateBook((b) => ({ ...b, watermark }))
+
+  const setTypography = (typography: TypographySettings): void =>
+    updateBook((b) => ({ ...b, typography }))
+
   // Everything the exporter reads comes from disk, so write it all out first.
   const prepareExport = async (): Promise<void> => {
     await flush()
@@ -371,13 +383,25 @@ function App(): React.JSX.Element {
   const eventIndex = activeEntry ? events.findIndex((e) => e.id === activeEntry.id) : -1
 
   return (
-    <div className={`app${focusMode && mode === 'manuscript' ? ' is-focus' : ''}`}>
+    <div
+      className={`app${focusMode && mode === 'manuscript' ? ' is-focus' : ''}${drawerOpen ? ' is-drawer-open' : ''}`}
+    >
+      {drawerOpen && (
+        <div className="drawer-backdrop" aria-hidden onClick={() => setDrawerOpen(false)} />
+      )}
       <Binder
         key={bookKey}
         goals={book.goals ?? {}}
         todayWords={Math.max(0, book.writing?.[localDate()] ?? 0)}
         onGoals={setGoals}
-        onExport={() => setExporting(true)}
+        onDesign={() => {
+          setDrawerOpen(false)
+          setDesigning(true)
+        }}
+        onExport={() => {
+          setDrawerOpen(false)
+          setExporting(true)
+        }}
         onClose={closeBook}
         title={book.title}
         chapters={book.chapters}
@@ -388,17 +412,34 @@ function App(): React.JSX.Element {
           <BibleList
             entries={bible.entries}
             activeId={activeEntryId}
-            onSelect={setActiveEntryId}
+            onSelect={(id) => {
+              setActiveEntryId(id)
+              setDrawerOpen(false)
+            }}
             onAdd={addEntry}
           />
         }
-        onSelect={selectChapter}
+        onSelect={(id) => {
+          setDrawerOpen(false)
+          void selectChapter(id)
+        }}
         onRenameBook={renameBook}
         onReorder={reorderChapters}
         onDelete={deleteChapter}
-        onAdd={addChapter}
+        onAdd={() => {
+          setDrawerOpen(false)
+          void addChapter()
+        }}
       />
       <main className="main">
+        <button
+          type="button"
+          className="mobile-menu-btn"
+          aria-label="Open book menu"
+          onClick={() => setDrawerOpen((o) => !o)}
+        >
+          ☰ Chapters
+        </button>
         {mode === 'bible' ? (
           activeEntry ? (
             <BibleEntryView
@@ -432,14 +473,30 @@ function App(): React.JSX.Element {
             status={status}
             error={error}
             focusMode={focusMode}
+            typography={book.typography}
+            watermark={book.watermark}
             onTitle={(t) => renameChapter(activeId, t)}
             onChange={(d, words) => scheduleSave(activeId, d, words)}
             onToggleFocus={() => setFocusMode((f) => !f)}
+            onOpenDesign={() => setDesigning(true)}
           />
         ) : (
           <div className="editor-loading" />
         )}
       </main>
+      {designing && (
+        <BookDesignDialog
+          title={book.title}
+          author={book.author ?? ''}
+          cover={book.cover ?? {}}
+          watermark={book.watermark ?? { enabled: false, text: 'DRAFT' }}
+          typography={book.typography ?? {}}
+          onCover={setCover}
+          onWatermark={setWatermark}
+          onTypography={setTypography}
+          onClose={() => setDesigning(false)}
+        />
+      )}
       {exporting && (
         <ExportDialog
           author={book.author ?? ''}
