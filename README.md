@@ -3,6 +3,10 @@
 <p align="center"><em>A quiet place to write a book.</em></p>
 
 <p align="center">
+  <a href="https://safwatshabib.github.io/quire/"><strong>Open Quire in your browser →</strong></a>
+</p>
+
+<p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2a4494"></a>
   <img alt="Platforms: Linux, Windows, macOS" src="https://img.shields.io/badge/platforms-Linux%20%7C%20Windows%20%7C%20macOS-555">
   <img alt="Built with Electron, React and TipTap" src="https://img.shields.io/badge/built%20with-Electron%20%C2%B7%20React%20%C2%B7%20TipTap-555">
@@ -79,9 +83,26 @@ my-novel/
     └── <id>.json    one file per chapter
 ```
 
+## Use it in your browser
+
+No install needed: **https://safwatshabib.github.io/quire/**
+
+The web version is the same app. Because a browser cannot read or write folders on its own, it
+keeps your books in the browser's own storage (IndexedDB) on that device. That has a few
+consequences:
+
+- Books are **local to that browser and device**. Nothing is uploaded anywhere.
+- Clearing site data, or using a private window, removes them. Quire asks the browser to keep
+  them, but you should still download a **Backup (.zip)** from Export now and then.
+- A backup uses the same layout as a desktop book folder, so you can move a book between the web
+  and desktop apps. In the desktop app, unzip it into a folder and use **Open a book folder**. In
+  the web app, choose **Import a backup**.
+- Word, EPUB and Markdown exports download as files. PDF opens your browser's print window: choose
+  **Save as PDF** (page numbers need a recent Chrome or Edge).
+
 ## Install
 
-Quire is not on a package store yet. Build it from source (below), or grab an AppImage from the
+Quire is not on a package store yet. Build it from source (below), or download a package from the
 [Releases](../../releases) page.
 
 On Linux, make the AppImage executable and run it:
@@ -138,6 +159,9 @@ Packages are written to `dist/`. The Windows and macOS packages are built by [a 
 
 ## How it is built
 
+- **Browser version:** the same React renderer, with `window.api` backed by IndexedDB
+  (`src/renderer/src/web/webApi.ts`). The Word, EPUB, Markdown and PDF builders live in
+  `src/shared/exportBuilders.ts` and are used by both builds.
 - **Electron** shell with a separate main process (file access, export) and renderer (the UI).
   The renderer never touches the disk directly. It talks to the main process over a small, typed
   IPC surface, and the main process only reads and writes the book folder you picked.
@@ -150,11 +174,13 @@ Packages are written to `dist/`. The Windows and macOS packages are built by [a 
 src/
 ├── main/        window, IPC, storage.ts (book files), exporter.ts
 ├── preload/     the typed bridge exposed to the renderer
+├── shared/      export builders and types used by desktop and web
 └── renderer/    React app: App.tsx, components/, useBible.ts, styles.css
 ```
 
 ## Known limitations
 
+- The web version was tested in Chromium only. It has not been tried in Safari or Firefox, and print-to-PDF page numbers need a recent Chrome or Edge.
 - Tested on Linux only. The Windows and macOS packages build in CI but I have not run them.
 - Word output has been checked in LibreOffice, not in Microsoft Word.
 - The daily word count is net words, so deleting text lowers it (never below zero).

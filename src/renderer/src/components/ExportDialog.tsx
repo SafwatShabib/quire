@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-type Format = 'docx' | 'pdf' | 'epub' | 'markdown'
+type Format = 'docx' | 'pdf' | 'epub' | 'markdown' | 'backup'
 
 const FORMATS: { id: Format; name: string; note: string }[] = [
   {
@@ -16,6 +16,16 @@ const FORMATS: { id: Format; name: string; note: string }[] = [
   { id: 'epub', name: 'EPUB', note: 'For e-readers, with a table of contents.' },
   { id: 'markdown', name: 'Markdown', note: 'The whole book as one plain-text file.' }
 ]
+
+// The web app keeps books in the browser, so it also offers a backup, and its PDF goes through
+// the browser's print window.
+const WEB_BACKUP = {
+  id: 'backup' as const,
+  name: 'Backup (.zip)',
+  note: 'Every file of your book, in the same layout as a desktop book folder. Import it again from the start screen.'
+}
+const WEB_PDF_NOTE =
+  '6 × 9 inch book layout. Choose "Save as PDF" in your browser\'s print window. Works best in Chrome and Edge.'
 
 interface Props {
   author: string
@@ -33,9 +43,13 @@ export default function ExportDialog({
 }: Props): React.JSX.Element {
   const [format, setFormat] = useState<Format>('docx')
   const [busy, setBusy] = useState(false)
-  const [done, setDone] = useState<string | null>(null)
+  const [done, setDone] = useState<{ path: string; note?: string } | null>(null)
   const [error, setError] = useState('')
   const firstRadio = useRef<HTMLInputElement>(null)
+  const isWeb = Boolean(window.api.library)
+  const formats = isWeb
+    ? [...FORMATS.map((f) => (f.id === 'pdf' ? { ...f, note: WEB_PDF_NOTE } : f)), WEB_BACKUP]
+    : FORMATS
 
   useEffect(() => {
     firstRadio.current?.focus()
@@ -53,7 +67,7 @@ export default function ExportDialog({
     try {
       await prepare()
       const res = await window.api.exportBook(format)
-      if (res) setDone(res.path)
+      if (res) setDone(res)
     } catch (e) {
       setError(`Could not export: ${(e as Error).message}`)
     } finally {
@@ -71,7 +85,7 @@ export default function ExportDialog({
 
         <fieldset className="format-list" disabled={busy}>
           <legend className="sr-only">Format</legend>
-          {FORMATS.map((f, i) => (
+          {formats.map((f, i) => (
             <label key={f.id} className={`format${format === f.id ? ' is-selected' : ''}`}>
               <input
                 ref={i === 0 ? firstRadio : undefined}
@@ -103,10 +117,20 @@ export default function ExportDialog({
           {error && <p className="error">{error}</p>}
           {done && (
             <p className="muted">
-              Saved to <span className="path">{done}</span>{' '}
-              <button className="link-btn" onClick={() => window.api.revealPath(done)}>
-                Show in folder
-              </button>
+              {done.note ? (
+                done.note
+              ) : isWeb ? (
+                <>
+                  Downloaded <span className="path">{done.path}</span>
+                </>
+              ) : (
+                <>
+                  Saved to <span className="path">{done.path}</span>{' '}
+                  <button className="link-btn" onClick={() => window.api.revealPath(done.path)}>
+                    Show in folder
+                  </button>
+                </>
+              )}
             </p>
           )}
         </div>

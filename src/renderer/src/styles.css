@@ -1026,3 +1026,74 @@ button {
     transition: none !important;
   }
 }
+
+/* ───────── Library (web) and back link ───────── */
+
+.back {
+  display: block;
+  margin: 0 0 10px -4px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.back:hover {
+  color: var(--ink);
+}
+
+.library {
+  margin: 40px 0 8px;
+}
+.library h2 {
+  margin: 0 0 8px;
+  color: var(--ink-soft);
+  font: 600 12px/1 var(--sans);
+  letter-spacing: 0.04em;
+}
+.library ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+.library li {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--rule);
+}
+.library-open {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 11px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.library-open:hover .library-title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.library-title {
+  overflow: hidden;
+  font-family: var(--serif);
+  font-size: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.library-meta {
+  color: var(--ink-soft);
+  font-size: 12.5px;
+}
+.library .chapter-delete {
+  margin: 0 4px;
+}

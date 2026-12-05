@@ -22,6 +22,8 @@ interface Props {
   todayWords: number
   onGoals: (goals: Goals) => void
   onExport: () => void
+  /** Leave this book and return to the welcome screen. */
+  onClose: () => void
   onSelect: (id: string) => void
   onRenameBook: (title: string) => void
   onReorder: (from: number, to: number) => void
@@ -40,6 +42,7 @@ export default function Binder({
   todayWords,
   onGoals,
   onExport,
+  onClose,
   onSelect,
   onRenameBook,
   onReorder,
@@ -60,6 +63,9 @@ export default function Binder({
   return (
     <aside className="binder" aria-label="Chapters">
       <header className="binder-head">
+        <button className="back" onClick={onClose}>
+          <span aria-hidden>‹</span> {window.api.library ? 'Your books' : 'Close book'}
+        </button>
         <input
           className="book-title"
           value={title}

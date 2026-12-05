@@ -11,6 +11,8 @@ export default defineConfig({
         '@renderer': resolve('src/renderer/src')
       }
     },
-    plugins: [react()]
+    plugins: [react()],
+    // Lets the bundler drop the browser-only storage code from the desktop app.
+    define: { 'import.meta.env.VITE_TARGET': JSON.stringify('desktop') }
   }
 })

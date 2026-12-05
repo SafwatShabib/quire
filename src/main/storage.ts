@@ -2,28 +2,9 @@ import { promises as fs } from 'fs'
 import { join } from 'path'
 import { randomUUID } from 'crypto'
 
-export interface ChapterMeta {
-  id: string
-  title: string
-  /** Last known word count; optional so books created earlier still load. */
-  words?: number
-}
+import type { BookMeta, ChapterMeta } from '../shared/types'
 
-export interface Goals {
-  /** Target length of the whole book, in words. */
-  total?: number
-  /** Words to write each day. */
-  daily?: number
-}
-
-export interface BookMeta {
-  title: string
-  author?: string
-  goals?: Goals
-  /** Net words written per local day, keyed "YYYY-MM-DD". */
-  writing?: Record<string, number>
-  chapters: ChapterMeta[]
-}
+export type { BookMeta, ChapterMeta, Goals } from '../shared/types'
 
 const BOOK_FILE = 'book.json'
 const CHAPTERS_DIR = 'chapters'

@@ -1,34 +1,25 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 
-export interface ChapterMeta {
-  id: string
-  title: string
-  words?: number
-}
-export interface Goals {
-  total?: number
-  daily?: number
-}
-export interface BookMeta {
-  title: string
-  author?: string
-  goals?: Goals
-  writing?: Record<string, number>
-  chapters: ChapterMeta[]
-}
-export type ExportFormat = 'docx' | 'pdf' | 'epub' | 'markdown'
-export interface OpenedBook {
-  book: BookMeta
-  dir: string
-}
+import type { BookMeta, ExportFormat, ExportResult, Library, OpenedBook } from '../shared/types'
+
+export type {
+  BookMeta,
+  ChapterMeta,
+  ExportFormat,
+  ExportResult,
+  Goals,
+  Library,
+  LibraryEntry,
+  OpenedBook
+} from '../shared/types'
 
 const api = {
   newBook: (title: string): Promise<OpenedBook | null> => ipcRenderer.invoke('book:new', title),
   openBook: (): Promise<OpenedBook | null> => ipcRenderer.invoke('book:open'),
   saveBookMeta: (book: BookMeta): Promise<void> => ipcRenderer.invoke('book:saveMeta', book),
   loadChapter: (id: string): Promise<unknown | null> => ipcRenderer.invoke('chapter:load', id),
-  exportBook: (format: ExportFormat): Promise<{ path: string } | null> =>
+  exportBook: (format: ExportFormat): Promise<ExportResult | null> =>
     ipcRenderer.invoke('export:run', format),
   revealPath: (path: string): Promise<void> => ipcRenderer.invoke('export:reveal', path),
   loadBible: (): Promise<unknown[]> => ipcRenderer.invoke('bible:load'),
@@ -38,7 +29,10 @@ const api = {
     ipcRenderer.invoke('chapter:save', id, doc)
 }
 
-export type Api = typeof api
+export type Api = typeof api & {
+  /** Present only in the web app, where books live in the browser. */
+  library?: Library
+}
 
 if (process.contextIsolated) {
   try {

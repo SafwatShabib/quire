@@ -4,6 +4,7 @@ import BibleEntryView, { type Mention } from './components/BibleEntry'
 import BibleList from './components/BibleList'
 import Editor from './components/Editor'
 import ExportDialog from './components/ExportDialog'
+import Welcome from './components/Welcome'
 import type { Goals } from './components/GoalsPanel'
 import { KINDS, useBible, type BibleEntry, type EntryKind } from './useBible'
 
@@ -131,8 +132,16 @@ function App(): React.JSX.Element {
       void flush()
       void flushBible()
     }
+    // Browsers may skip beforeunload (phones, tab discards), so also save when the page hides.
+    const onHide = (): void => {
+      if (document.visibilityState === 'hidden') onUnload()
+    }
     window.addEventListener('beforeunload', onUnload)
-    return () => window.removeEventListener('beforeunload', onUnload)
+    document.addEventListener('visibilitychange', onHide)
+    return () => {
+      window.removeEventListener('beforeunload', onUnload)
+      document.removeEventListener('visibilitychange', onHide)
+    }
   }, [flush, flushBible])
 
   useEffect(() => {
@@ -217,6 +226,24 @@ function App(): React.JSX.Element {
     } catch (e) {
       setError((e as Error).message)
     }
+  }
+
+  // Back to the welcome screen, with everything saved first.
+  const closeBook = async (): Promise<void> => {
+    await flush()
+    await bible.flush()
+    await metaQueue.current
+    openToken.current++
+    bookRef.current = null
+    setBook(null)
+    setActiveId(null)
+    setDoc(null)
+    setLoaded(false)
+    setMode('manuscript')
+    setActiveEntryId(null)
+    setExporting(false)
+    setStatus('')
+    setError('')
   }
 
   const addChapter = async (): Promise<void> => {
@@ -328,35 +355,13 @@ function App(): React.JSX.Element {
 
   if (!book) {
     return (
-      <main className="welcome">
-        <div className="welcome-inner">
-          <div className="quire" aria-hidden>
-            <span style={{ width: '100%' }} />
-            <span style={{ width: '92%' }} />
-            <span style={{ width: '97%' }} />
-            <span style={{ width: '88%' }} />
-          </div>
-          <h1>Quire</h1>
-          <p className="lede">A quiet place to write a book.</p>
-          <div className="welcome-actions">
-            <button
-              className="btn primary"
-              onClick={() => run(() => window.api.newBook('Untitled book'))}
-            >
-              Start a new book
-            </button>
-            <button className="btn" onClick={() => run(() => window.api.openBook())}>
-              Open a book folder
-            </button>
-          </div>
-          <p className="fine">Every book is a plain folder of files that you own.</p>
-          {error && (
-            <p className="error" role="alert">
-              {error}
-            </p>
-          )}
-        </div>
-      </main>
+      <Welcome
+        error={error}
+        onNew={() => run(() => window.api.newBook('Untitled book'))}
+        onOpenFolder={() => run(() => window.api.openBook())}
+        onOpenSaved={(id) => run(() => window.api.library!.open(id))}
+        onImport={() => run(() => window.api.library!.importBackup())}
+      />
     )
   }
 
@@ -373,6 +378,7 @@ function App(): React.JSX.Element {
         todayWords={Math.max(0, book.writing?.[localDate()] ?? 0)}
         onGoals={setGoals}
         onExport={() => setExporting(true)}
+        onClose={closeBook}
         title={book.title}
         chapters={book.chapters}
         activeId={activeId}
