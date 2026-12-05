@@ -82,7 +82,7 @@ my-novel/
 ## Install
 
 Quire is not on a package store yet. Build it from source (below), or grab an AppImage from the
-[Releases](../../releases) page if one is attached.
+[Releases](../../releases) page.
 
 On Linux, make the AppImage executable and run it:
 
@@ -90,6 +90,15 @@ On Linux, make the AppImage executable and run it:
 chmod +x quire-1.0.0.AppImage
 ./quire-1.0.0.AppImage
 ```
+
+On Windows, run `quire-1.0.0-setup.exe`. On macOS, open the `.dmg` that matches your Mac
+(`arm64` for Apple Silicon, `x64` for Intel) and drag Quire to Applications.
+
+The Windows and macOS builds are **not code-signed**, so the first launch needs one extra step:
+
+- **Windows:** SmartScreen shows "Windows protected your PC". Click **More info**, then **Run anyway**.
+- **macOS:** Gatekeeper may say the app is damaged or from an unidentified developer. Right-click
+  Quire and choose **Open**, or run `xattr -cr /Applications/Quire.app` once.
 
 On Debian, Ubuntu and derivatives, install the `.deb` instead:
 
@@ -116,7 +125,7 @@ npm run build:win     # NSIS installer
 npm run build:mac     # dmg (unsigned)
 ```
 
-Packages are written to `dist/`. Only the Linux build has been tested so far.
+Packages are written to `dist/`. The Windows and macOS packages are built by [a GitHub Actions workflow](.github/workflows/release.yml).
 
 ### Other scripts
 
@@ -146,7 +155,7 @@ src/
 
 ## Known limitations
 
-- Tested on Linux only. Windows and macOS builds are configured but have not been run.
+- Tested on Linux only. The Windows and macOS packages build in CI but I have not run them.
 - Word output has been checked in LibreOffice, not in Microsoft Word.
 - The daily word count is net words, so deleting text lowers it (never below zero).
 - There is no spell check, find and replace, or version history yet.
