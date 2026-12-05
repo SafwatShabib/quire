@@ -17,6 +17,13 @@ focused editor, a chapter binder, a story bible, word-count goals, and export to
 editors, agents and readers actually ask for. There is no account, no cloud and no AI. Your book
 is a folder of plain files on your own disk.
 
+<table>
+  <tr>
+    <td><img src="docs/images/welcome-dark.png" alt="The welcome screen"></td>
+    <td><img src="docs/images/editor-light.png" alt="The editor in light mode"></td>
+  </tr>
+</table>
+
 ## Features
 
 **Write**
@@ -52,7 +59,7 @@ is a folder of plain files on your own disk.
 - **Word (.docx):** standard manuscript format with a title page, 12 pt Times, double spacing and
   a running header (`Surname / TITLE / page`).
 - **PDF:** a 6 × 9 inch book layout in Literata with page numbers.
-- **EPUB 3:** for e-readers, with a table of contents.
+- **EPUB 3:** for e-readers, with a table of contents. Exports pass EPUBCheck 5.2.1 with no errors or warnings.
 - **Markdown:** the whole book as one plain-text file.
 
 <p align="center">
@@ -77,11 +84,17 @@ my-novel/
 Quire is not on a package store yet. Build it from source (below), or grab an AppImage from the
 [Releases](../../releases) page if one is attached.
 
-On Linux, make an AppImage executable and run it:
+On Linux, make the AppImage executable and run it:
 
 ```bash
 chmod +x quire-1.0.0.AppImage
 ./quire-1.0.0.AppImage
+```
+
+On Debian, Ubuntu and derivatives, install the `.deb` instead:
+
+```bash
+sudo apt install ./quire_1.0.0_amd64.deb
 ```
 
 ## Build from source
@@ -134,8 +147,6 @@ src/
 ## Known limitations
 
 - Tested on Linux only. Windows and macOS builds are configured but have not been run.
-- The EPUB output has not been checked with [epubcheck](https://www.w3.org/publishing/epubcheck/).
-  Validate it before you upload to a store.
 - Word output has been checked in LibreOffice, not in Microsoft Word.
 - The daily word count is net words, so deleting text lowers it (never below zero).
 - There is no spell check, find and replace, or version history yet.
