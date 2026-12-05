@@ -1,0 +1,150 @@
+<h1 align="center">Quire</h1>
+
+<p align="center"><em>A quiet place to write a book.</em></p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2a4494"></a>
+  <img alt="Platforms: Linux, Windows, macOS" src="https://img.shields.io/badge/platforms-Linux%20%7C%20Windows%20%7C%20macOS-555">
+  <img alt="Built with Electron, React and TipTap" src="https://img.shields.io/badge/built%20with-Electron%20%C2%B7%20React%20%C2%B7%20TipTap-555">
+</p>
+
+<p align="center">
+  <img src="docs/images/editor-dark.png" alt="Quire's editor in dark mode: chapter list on the left, a manuscript page in the middle" width="900">
+</p>
+
+Quire is a free, offline desktop app for writing novels and other long books. It gives you a
+focused editor, a chapter binder, a story bible, word-count goals, and export to the formats
+editors, agents and readers actually ask for. There is no account, no cloud and no AI. Your book
+is a folder of plain files on your own disk.
+
+## Features
+
+**Write**
+
+- A distraction-free editor set in Literata, with bold, italic, headings, block quotes and scene
+  breaks, plus a Focus mode that hides the chapter list.
+- Autosave while you type. Quire saves to disk as you go and again when you switch chapters or
+  close the window.
+- Light and dark themes that follow your system.
+
+**Organise**
+
+- A binder of chapters you can drag to reorder, rename, add and delete. Each chapter shows its
+  word count as a small stack of page edges, drawn to scale against your longest chapter.
+
+**Remember**
+
+- A story bible with characters, places, a numbered timeline and free notes.
+- Characters can have aliases. Each entry lists the chapters that mention it, and you can click
+  through to them.
+
+<p align="center">
+  <img src="docs/images/story-bible-dark.png" alt="The story bible, showing a character entry and where it appears in the manuscript" width="900">
+</p>
+
+**Keep going**
+
+- Optional goals for total book length and for each day, with progress bars in the binder.
+- A daily count of net words written, stored by local date.
+
+**Hand it in**
+
+- **Word (.docx):** standard manuscript format with a title page, 12 pt Times, double spacing and
+  a running header (`Surname / TITLE / page`).
+- **PDF:** a 6 × 9 inch book layout in Literata with page numbers.
+- **EPUB 3:** for e-readers, with a table of contents.
+- **Markdown:** the whole book as one plain-text file.
+
+<p align="center">
+  <img src="docs/images/export-light.png" alt="The export dialog in light mode, with Word, PDF, EPUB and Markdown options" width="900">
+</p>
+
+## Your files are yours
+
+A Quire book is an ordinary folder. Open it in any editor, back it up with any tool, and keep it
+in git if you like. See [docs/book-format.md](docs/book-format.md) for the exact layout.
+
+```
+my-novel/
+├── book.json        title, author, goals, chapter order
+├── bible.json       characters, places, timeline, notes
+└── chapters/
+    └── <id>.json    one file per chapter
+```
+
+## Install
+
+Quire is not on a package store yet. Build it from source (below), or grab an AppImage from the
+[Releases](../../releases) page if one is attached.
+
+On Linux, make an AppImage executable and run it:
+
+```bash
+chmod +x quire-1.0.0.AppImage
+./quire-1.0.0.AppImage
+```
+
+## Build from source
+
+You need [Node.js](https://nodejs.org/) 20.19 or newer (or 22.12+) and npm.
+
+```bash
+git clone https://github.com/SafwatShabib/quire.git
+cd quire
+npm install
+npm run dev
+```
+
+Build an installable package for your platform:
+
+```bash
+npm run build:linux   # AppImage
+npm run build:win     # NSIS installer
+npm run build:mac     # dmg (unsigned)
+```
+
+Packages are written to `dist/`. Only the Linux build has been tested so far.
+
+### Other scripts
+
+| Command             | What it does                             |
+| ------------------- | ---------------------------------------- |
+| `npm run typecheck` | Type-checks the main and renderer code   |
+| `npm run lint`      | Runs ESLint                              |
+| `npm run format`    | Formats the code with Prettier           |
+| `npm run build`     | Type-checks and builds without packaging |
+
+## How it is built
+
+- **Electron** shell with a separate main process (file access, export) and renderer (the UI).
+  The renderer never touches the disk directly. It talks to the main process over a small, typed
+  IPC surface, and the main process only reads and writes the book folder you picked.
+- **React + TypeScript** UI, built with **electron-vite**.
+- **TipTap** (ProseMirror) for the editor.
+- **docx** and **JSZip** for Word and EPUB. PDF is rendered by Chromium's `printToPDF`.
+- Fonts (Literata and Instrument Sans) are bundled, so Quire works fully offline.
+
+```
+src/
+├── main/        window, IPC, storage.ts (book files), exporter.ts
+├── preload/     the typed bridge exposed to the renderer
+└── renderer/    React app: App.tsx, components/, useBible.ts, styles.css
+```
+
+## Known limitations
+
+- Tested on Linux only. Windows and macOS builds are configured but have not been run.
+- The EPUB output has not been checked with [epubcheck](https://www.w3.org/publishing/epubcheck/).
+  Validate it before you upload to a store.
+- Word output has been checked in LibreOffice, not in Microsoft Word.
+- The daily word count is net words, so deleting text lowers it (never below zero).
+- There is no spell check, find and replace, or version history yet.
+
+## Contributing
+
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE) © 2026 Safwat Shabib. Free to use, change and share, including commercially.
+Literata and Instrument Sans are licensed under the SIL Open Font License.
