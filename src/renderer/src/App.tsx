@@ -211,6 +211,8 @@ function App(): React.JSX.Element {
       setMode('manuscript')
       setActiveEntryId(null)
       setExporting(false)
+      setDesigning(false)
+      setDrawerOpen(false)
       setBookKey(token)
       textCache.current.clear()
       void loadBible()
@@ -246,6 +248,8 @@ function App(): React.JSX.Element {
     setMode('manuscript')
     setActiveEntryId(null)
     setExporting(false)
+    setDesigning(false)
+    setDrawerOpen(false)
     setStatus('')
     setError('')
   }

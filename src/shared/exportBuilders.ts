@@ -137,7 +137,7 @@ interface ParsedImage {
 
 function parseDataUrl(src: string | undefined): ParsedImage | null {
   if (!src) return null
-  const m = src.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,([A-Za-z0-9+/=]+)$/)
+  const m = src.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,([A-Za-z0-9+/=\s]+)$/)
   if (!m) return null
   const mime = m[1].toLowerCase()
   const extMap: Record<string, string> = {
@@ -151,7 +151,7 @@ function parseDataUrl(src: string | undefined): ParsedImage | null {
   }
   const ext = extMap[mime]
   if (!ext) return null
-  const bin = atob(m[2])
+  const bin = atob(m[2].replace(/\s+/g, ''))
   const bytes = new Uint8Array(bin.length)
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
   return { mime, ext, bytes }
@@ -695,6 +695,10 @@ hr.scene::after { content: "*   *   *"; }
 .titlepage .by { text-indent: 0; margin-top: 1em; }
 .coverpage { text-align: center; margin: 0; padding: 0; }
 .coverpage img { max-width: 100%; max-height: 95vh; object-fit: contain; }
+.cover-typo { padding: 12% 10%; text-align: center; min-height: 80vh; box-sizing: border-box; }
+.cover-typo h1 { font-size: 2.2em; margin: 0.4em 0; }
+.cover-typo .cover-author { text-indent: 0; font-size: 0.9em; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.85; }
+.cover-typo .cover-subtitle { text-indent: 0; font-style: italic; opacity: 0.85; }
 figure.illustration { margin: 1.5em auto; text-align: center; page-break-inside: avoid; }
 figure.illustration.size-small img { max-width: 45%; }
 figure.illustration.size-medium img { max-width: 72%; }
@@ -756,6 +760,7 @@ export async function buildEpub(book: ExportBook): Promise<Uint8Array> {
   }
 
   let coverItem: { id: string; href: string; mime: string } | null = null
+  let hasCoverPage = false
   if (book.cover?.image) {
     const parsed = parseDataUrl(book.cover.image)
     if (parsed) {
@@ -766,7 +771,19 @@ export async function buildEpub(book: ExportBook): Promise<Uint8Array> {
         'OEBPS/cover.xhtml',
         xhtml(book.title, `<section class="coverpage"><img src="${href}" alt="Cover"/></section>`)
       )
+      hasCoverPage = true
     }
+  } else if (book.cover?.style) {
+    const bg = safeCssValue(book.cover.bgColor) || '#1c2530'
+    const fg = safeCssValue(book.cover.textColor) || '#f6f2e9'
+    addFile(
+      'OEBPS/cover.xhtml',
+      xhtml(
+        book.title,
+        `<section class="cover-typo" style="background:${esc(bg)};color:${esc(fg)}">${book.author ? `<p class="cover-author">${esc(book.author)}</p>` : ''}<h1>${esc(book.title)}</h1>${book.cover.subtitle ? `<p class="cover-subtitle">${esc(book.cover.subtitle)}</p>` : ''}</section>`
+      )
+    )
+    hasCoverPage = true
   }
 
   const names = book.chapters.map((_, i) => `chapter-${String(i + 1).padStart(3, '0')}.xhtml`)
@@ -806,12 +823,12 @@ ${book.author ? `    <dc:creator>${esc(book.author)}</dc:creator>\n` : ''}${cove
   <manifest>
     <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
     <item id="css" href="style.css" media-type="text/css"/>
-${coverItem ? `    <item id="${coverItem.id}" href="${coverItem.href}" media-type="${coverItem.mime}" properties="cover-image"/>\n    <item id="cover" href="cover.xhtml" media-type="application/xhtml+xml"/>\n` : ''}    <item id="title" href="title.xhtml" media-type="application/xhtml+xml"/>
+${coverItem ? `    <item id="${coverItem.id}" href="${coverItem.href}" media-type="${coverItem.mime}" properties="cover-image"/>\n` : ''}${hasCoverPage ? `    <item id="cover" href="cover.xhtml" media-type="application/xhtml+xml"/>\n` : ''}    <item id="title" href="title.xhtml" media-type="application/xhtml+xml"/>
 ${names.map((n, i) => `    <item id="c${i + 1}" href="${n}" media-type="application/xhtml+xml"/>`).join('\n')}
 ${epubImages.map((img) => `    <item id="${img.id}" href="${img.href}" media-type="${img.mime}"/>`).join('\n')}
   </manifest>
   <spine>
-${coverItem ? '    <itemref idref="cover"/>\n' : ''}    <itemref idref="title"/>
+${hasCoverPage ? '    <itemref idref="cover"/>\n' : ''}    <itemref idref="title"/>
 ${names.map((_, i) => `    <itemref idref="c${i + 1}"/>`).join('\n')}
   </spine>
 </package>

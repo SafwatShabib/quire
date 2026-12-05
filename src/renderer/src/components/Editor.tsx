@@ -102,9 +102,14 @@ export default function Editor({
             for (const file of files) {
               try {
                 const src = await readImageAsDataUrl(file)
+                if (view.isDestroyed) return
+                const insertPos =
+                  pos !== undefined && pos <= view.state.doc.content.size
+                    ? pos
+                    : view.state.selection.from
                 view.dispatch(
                   view.state.tr.insert(
-                    pos ?? view.state.selection.from,
+                    insertPos,
                     view.state.schema.nodes.image.create({ src, width: 'medium', align: 'center' })
                   )
                 )
@@ -125,6 +130,7 @@ export default function Editor({
             for (const file of files) {
               try {
                 const src = await readImageAsDataUrl(file)
+                if (view.isDestroyed) return
                 view.dispatch(
                   view.state.tr.replaceSelectionWith(
                     view.state.schema.nodes.image.create({ src, width: 'medium', align: 'center' })
@@ -177,6 +183,15 @@ export default function Editor({
     }
   })
 
+  useEffect(() => {
+    if (!markdownMode || !editor || editor.isDestroyed) return
+    const t = setTimeout(() => {
+      const parsed = markdownToTipTap(mdText)
+      editor.commands.setContent(parsed as object, { emitUpdate: true })
+    }, 250)
+    return () => clearTimeout(t)
+  }, [markdownMode, mdText, editor])
+
   if (!editor) return <div className="editor-loading" />
 
   const insertIllustration = async (): Promise<void> => {
@@ -198,14 +213,19 @@ export default function Editor({
     }
   }
 
+  const syncMarkdownToEditor = (raw: string): void => {
+    if (!editor || editor.isDestroyed) return
+    const parsed = markdownToTipTap(raw)
+    editor.commands.setContent(parsed as object, { emitUpdate: true })
+  }
+
   const toggleMarkdownMode = (): void => {
     if (!markdownMode) {
       const json = editor.getJSON() as DocNode
       setMdText(chapterToMarkdown(json.content))
       setMarkdownMode(true)
     } else {
-      const parsed = markdownToTipTap(mdText)
-      editor.commands.setContent(parsed as object, { emitUpdate: true })
+      syncMarkdownToEditor(mdText)
       setMarkdownMode(false)
     }
   }
@@ -321,6 +341,7 @@ export default function Editor({
                 aria-label="Markdown chapter source"
                 placeholder="# Heading&#10;&#10;Write in **Markdown**…"
                 onChange={(e) => setMdText(e.target.value)}
+                onBlur={() => syncMarkdownToEditor(mdText)}
               />
             </div>
           ) : (
@@ -336,7 +357,9 @@ export default function Editor({
               className="dock-select"
               aria-label="Inline font family"
               title="Inline font family"
-              value={ui.fontFamily}
+              value={
+                BOOK_FONTS.find((f) => ui.fontFamily.includes(f.label))?.cssFamily ?? ui.fontFamily
+              }
               onChange={(e) => {
                 const v = e.target.value
                 if (!v) editor.chain().focus().unsetFontFamily().run()
@@ -383,7 +406,12 @@ export default function Editor({
             </select>
 
             {tool('A−', 'Decrease font size', false, () => {
-              const cur = parseFloat(ui.fontSize) || typography?.fontSize || 19
+              const raw = parseFloat(ui.fontSize)
+              const cur = Number.isFinite(raw)
+                ? ui.fontSize.toLowerCase().endsWith('pt')
+                  ? raw * (4 / 3)
+                  : raw
+                : (typography?.fontSize ?? 19)
               editor
                 .chain()
                 .focus()
@@ -391,7 +419,12 @@ export default function Editor({
                 .run()
             })}
             {tool('A+', 'Increase font size', false, () => {
-              const cur = parseFloat(ui.fontSize) || typography?.fontSize || 19
+              const raw = parseFloat(ui.fontSize)
+              const cur = Number.isFinite(raw)
+                ? ui.fontSize.toLowerCase().endsWith('pt')
+                  ? raw * (4 / 3)
+                  : raw
+                : (typography?.fontSize ?? 19)
               editor
                 .chain()
                 .focus()
@@ -503,7 +536,7 @@ export default function Editor({
             'MD',
             markdownMode ? 'Switch to rich editor' : 'Edit as Markdown',
             markdownMode,
-            toggleMarkdownMode
+            () => toggleMarkdownMode()
           )}
 
           <span className="dock-sep" aria-hidden />
