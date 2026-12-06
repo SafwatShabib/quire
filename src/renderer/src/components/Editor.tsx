@@ -1,3 +1,5 @@
+import { Fragment } from '@tiptap/pm/model'
+import { TextSelection } from '@tiptap/pm/state'
 import { useEffect, useRef, useState } from 'react'
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
@@ -260,52 +262,58 @@ export default function Editor({
   }
 
   const toggleBlockquoteSmart = (): void => {
-    if (editor.isActive('blockquote')) {
-      editor.chain().focus().toggleBlockquote().run()
-      return
-    }
     const { state } = editor
-    const { $from, $to } = state.selection
-    if ($from.sameParent($to) && $from.parent.type.name === 'paragraph') {
-      const parent = $from.parent
-      let hasBreak = false
-      parent.forEach((child) => {
-        if (child.type.name === 'hardBreak') hasBreak = true
+    const { selection } = state
+    const { $from, $to } = selection
+    const paragraph = $from.parent
+
+    if (
+      !editor.isActive('blockquote') &&
+      selection instanceof TextSelection &&
+      $from.sameParent($to) &&
+      paragraph.type === state.schema.nodes.paragraph
+    ) {
+      let from = $from.parentOffset
+      let to = $to.parentOffset
+      const breaks: number[] = []
+      paragraph.forEach((child, offset) => {
+        if (child.type.name === 'hardBreak') breaks.push(offset)
       })
-      if (hasBreak) {
-        const segments: { start: number; end: number; content: object[] }[] = []
-        let cur: object[] = []
-        let segStart = 0
-        parent.forEach((child, offset) => {
-          if (child.type.name === 'hardBreak') {
-            segments.push({ start: segStart, end: offset, content: cur })
-            cur = []
-            segStart = offset + child.nodeSize
-          } else {
-            cur.push(child.toJSON() as object)
-          }
-        })
-        segments.push({ start: segStart, end: parent.content.size, content: cur })
 
-        const fromOff = $from.parentOffset
-        const toOff = $to.parentOffset
-        const nodes = segments.map((seg) => {
-          const overlaps =
-            fromOff === toOff
-              ? fromOff >= seg.start && fromOff <= seg.end
-              : seg.end >= fromOff && seg.start <= toOff
-          const para = { type: 'paragraph', content: seg.content }
-          return overlaps ? { type: 'blockquote', content: [para] } : para
-        })
+      if (selection.empty) {
+        // A paragraph can contain several lines entered with Shift+Enter.
+        from = ([...breaks].reverse().find((offset) => offset < from) ?? -1) + 1
+        to = breaks.find((offset) => offset >= to) ?? paragraph.content.size
+      }
 
-        editor
-          .chain()
-          .focus()
-          .insertContentAt({ from: $from.before(), to: $from.after() }, nodes)
-          .run()
-        return
+      if (from > 0 || to < paragraph.content.size) {
+        // The block boundaries replace any line breaks immediately beside the quote.
+        const before = paragraph.content.cut(0, breaks.includes(from - 1) ? from - 1 : from)
+        const after = paragraph.content.cut(breaks.includes(to) ? to + 1 : to)
+        const quote = state.schema.nodes.blockquote.create(
+          null,
+          paragraph.copy(paragraph.content.cut(from, to))
+        )
+        const preceding = from > 0 ? [paragraph.copy(before)] : []
+        const following = to < paragraph.content.size ? [paragraph.copy(after)] : []
+        const replacement = Fragment.fromArray([...preceding, quote, ...following])
+        const container = $from.node($from.depth - 1)
+        const index = $from.index($from.depth - 1)
+
+        if (container.canReplace(index, index + 1, replacement)) {
+          const start = $from.before()
+          const tr = state.tr.replaceWith(start, $from.after(), replacement)
+          const quoteStart = start + (preceding[0]?.nodeSize ?? 0) + 2
+          const anchor = quoteStart + selection.anchor - $from.start() - from
+          const head = quoteStart + selection.head - $from.start() - from
+          tr.setSelection(TextSelection.create(tr.doc, anchor, head))
+          editor.view.dispatch(tr.scrollIntoView())
+          editor.commands.focus()
+          return
+        }
       }
     }
+
     editor.chain().focus().toggleBlockquote().run()
   }
 
