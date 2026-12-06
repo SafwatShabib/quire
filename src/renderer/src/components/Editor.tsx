@@ -259,6 +259,56 @@ export default function Editor({
     }
   }
 
+  const toggleBlockquoteSmart = (): void => {
+    if (editor.isActive('blockquote')) {
+      editor.chain().focus().toggleBlockquote().run()
+      return
+    }
+    const { state } = editor
+    const { $from, $to } = state.selection
+    if ($from.sameParent($to) && $from.parent.type.name === 'paragraph') {
+      const parent = $from.parent
+      let hasBreak = false
+      parent.forEach((child) => {
+        if (child.type.name === 'hardBreak') hasBreak = true
+      })
+      if (hasBreak) {
+        const segments: { start: number; end: number; content: object[] }[] = []
+        let cur: object[] = []
+        let segStart = 0
+        parent.forEach((child, offset) => {
+          if (child.type.name === 'hardBreak') {
+            segments.push({ start: segStart, end: offset, content: cur })
+            cur = []
+            segStart = offset + child.nodeSize
+          } else {
+            cur.push(child.toJSON() as object)
+          }
+        })
+        segments.push({ start: segStart, end: parent.content.size, content: cur })
+
+        const fromOff = $from.parentOffset
+        const toOff = $to.parentOffset
+        const nodes = segments.map((seg) => {
+          const overlaps =
+            fromOff === toOff
+              ? fromOff >= seg.start && fromOff <= seg.end
+              : seg.end >= fromOff && seg.start <= toOff
+          const para = { type: 'paragraph', content: seg.content }
+          return overlaps ? { type: 'blockquote', content: [para] } : para
+        })
+
+        editor
+          .chain()
+          .focus()
+          .insertContentAt({ from: $from.before(), to: $from.after() }, nodes)
+          .run()
+        return
+      }
+    }
+    editor.chain().focus().toggleBlockquote().run()
+  }
+
   const tool = (
     label: React.ReactNode,
     name: string,
@@ -515,9 +565,7 @@ export default function Editor({
               {tool('1.', 'Numbered list', ui.orderedList, () =>
                 editor.chain().focus().toggleOrderedList().run()
               )}
-              {tool('“”', 'Block quote', ui.quote, () =>
-                editor.chain().focus().toggleBlockquote().run()
-              )}
+              {tool('“”', 'Block quote', ui.quote, toggleBlockquoteSmart)}
               {tool('{ }', 'Code block', ui.codeBlock, () =>
                 editor.chain().focus().toggleCodeBlock().run()
               )}
